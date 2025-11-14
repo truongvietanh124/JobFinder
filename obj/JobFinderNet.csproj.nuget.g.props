@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <RestoreSuccess Condition=" '$(RestoreSuccess)' == '' ">True</RestoreSuccess>
+    <RestoreTool Condition=" '$(RestoreTool)' == '' ">NuGet</RestoreTool>
+    <ProjectAssetsFile Condition=" '$(ProjectAssetsFile)' == '' ">$(MSBuildThisFileDirectory)project.assets.json</ProjectAssetsFile>
+    <NuGetPackageRoot Condition=" '$(NuGetPackageRoot)' == '' ">$(UserProfile)\.nuget\packages\</NuGetPackageRoot>
+    <NuGetPackageFolders Condition=" '$(NuGetPackageFolders)' == '' ">C:\Users\truon\.nuget\packages\;C:\Program Files (x86)\Microsoft Visual Studio\Shared\NuGetPackages</NuGetPackageFolders>
+    <NuGetProjectStyle Condition=" '$(NuGetProjectStyle)' == '' ">PackageReference</NuGetProjectStyle>
+    <NuGetToolVersion Condition=" '$(NuGetToolVersion)' == '' ">6.14.0</NuGetToolVersion>
+  </PropertyGroup>
+  <ItemGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <SourceRoot Include="C:\Users\truon\.nuget\packages\" />
+    <SourceRoot Include="C:\Program Files (x86)\Microsoft Visual Studio\Shared\NuGetPackages\" />
+  </ItemGroup>
+  <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <Import Project="$(NuGetPackageRoot)zxingblazor\1.0.3\buildTransitive\ZXingBlazor.props" Condition="Exists('$(NuGetPackageRoot)zxingblazor\1.0.3\buildTransitive\ZXingBlazor.props')" />
+    <Import Project="$(NuGetPackageRoot)z.blazor.diagrams\3.0.0\buildTransitive\Z.Blazor.Diagrams.props" Condition="Exists('$(NuGetPackageRoot)z.blazor.diagrams\3.0.0\buildTransitive\Z.Blazor.Diagrams.props')" />
+    <Import Project="$(NuGetPackageRoot)torchsharp\0.98.1\buildTransitive\net5.0\TorchSharp.props" Condition="Exists('$(NuGetPackageRoot)torchsharp\0.98.1\buildTransitive\net5.0\TorchSharp.props')" />
+    <Import Project="$(NuGetPackageRoot)toolbelt.blazor.getproperty.script\1.0.0\buildTransitive\Toolbelt.Blazor.GetProperty.Script.props" Condition="Exists('$(NuGetPackageRoot)toolbelt.blazor.getproperty.script\1.0.0\buildTransitive\Toolbelt.Blazor.GetProperty.Script.props')" />
+    <Import Project="$(NuGetPackageRoot)toolbelt.blazor.hotkeys2\3.0.0\buildTransitive\Toolbelt.Blazor.HotKeys2.props" Condition="Exists('$(NuGetPackageRoot)toolbelt.blazor.hotkeys2\3.0.0\buildTransitive\Toolbelt.Blazor.HotKeys2.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.3.4\buildTransitive\Microsoft.CodeAnalysis.Analyzers.props" Condition="Exists('$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.3.4\buildTransitive\Microsoft.CodeAnalysis.Analyzers.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.extensions.configuration.usersecrets\7.0.0\buildTransitive\net6.0\Microsoft.Extensions.Configuration.UserSecrets.props" Condition="Exists('$(NuGetPackageRoot)microsoft.extensions.configuration.usersecrets\7.0.0\buildTransitive\net6.0\Microsoft.Extensions.Configuration.UserSecrets.props')" />
+    <Import Project="$(NuGetPackageRoot)radzen.blazor\4.15.9\buildTransitive\Radzen.Blazor.props" Condition="Exists('$(NuGetPackageRoot)radzen.blazor\4.15.9\buildTransitive\Radzen.Blazor.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.entityframeworkcore\9.0.1\buildTransitive\net8.0\Microsoft.EntityFrameworkCore.props" Condition="Exists('$(NuGetPackageRoot)microsoft.entityframeworkcore\9.0.1\buildTransitive\net8.0\Microsoft.EntityFrameworkCore.props')" />
+    <Import Project="$(NuGetPackageRoot)mudblazor\6.9.0\buildTransitive\MudBlazor.props" Condition="Exists('$(NuGetPackageRoot)mudblazor\6.9.0\buildTransitive\MudBlazor.props')" />
+    <Import Project="$(NuGetPackageRoot)mudblazor.thememanager\1.0.8\buildTransitive\MudBlazor.ThemeManager.props" Condition="Exists('$(NuGetPackageRoot)mudblazor.thememanager\1.0.8\buildTransitive\MudBlazor.ThemeManager.props')" />
+    <Import Project="$(NuGetPackageRoot)mobsites.blazor.signaturepad\1.1.7\buildTransitive\Mobsites.Blazor.SignaturePad.props" Condition="Exists('$(NuGetPackageRoot)mobsites.blazor.signaturepad\1.1.7\buildTransitive\Mobsites.Blazor.SignaturePad.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.fast.components.fluentui\2.4.3\buildTransitive\Microsoft.Fast.Components.FluentUI.props" Condition="Exists('$(NuGetPackageRoot)microsoft.fast.components.fluentui\2.4.3\buildTransitive\Microsoft.Fast.Components.FluentUI.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.entityframeworkcore.design\9.0.1\build\net8.0\Microsoft.EntityFrameworkCore.Design.props" Condition="Exists('$(NuGetPackageRoot)microsoft.entityframeworkcore.design\9.0.1\build\net8.0\Microsoft.EntityFrameworkCore.Design.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\9.0.1\build\Microsoft.AspNetCore.Identity.UI.props" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\9.0.1\build\Microsoft.AspNetCore.Identity.UI.props')" />
+    <Import Project="$(NuGetPackageRoot)matblazor\2.10.0\buildTransitive\MatBlazor.props" Condition="Exists('$(NuGetPackageRoot)matblazor\2.10.0\buildTransitive\MatBlazor.props')" />
+    <Import Project="$(NuGetPackageRoot)chartjs.blazor.fork\2.0.2\buildTransitive\ChartJs.Blazor.Fork.props" Condition="Exists('$(NuGetPackageRoot)chartjs.blazor.fork\2.0.2\buildTransitive\ChartJs.Blazor.Fork.props')" />
+    <Import Project="$(NuGetPackageRoot)bootstrapblazor\7.10.2\buildTransitive\BootstrapBlazor.props" Condition="Exists('$(NuGetPackageRoot)bootstrapblazor\7.10.2\buildTransitive\BootstrapBlazor.props')" />
+    <Import Project="$(NuGetPackageRoot)blazority\1.1.1\buildTransitive\Blazority.props" Condition="Exists('$(NuGetPackageRoot)blazority\1.1.1\buildTransitive\Blazority.props')" />
+    <Import Project="$(NuGetPackageRoot)blazorfluentui.corecomponents\6.0.2\buildTransitive\BlazorFluentUI.CoreComponents.props" Condition="Exists('$(NuGetPackageRoot)blazorfluentui.corecomponents\6.0.2\buildTransitive\BlazorFluentUI.CoreComponents.props')" />
+    <Import Project="$(NuGetPackageRoot)blazorfluentui.listcomponents\6.0.2\buildTransitive\BlazorFluentUI.ListComponents.props" Condition="Exists('$(NuGetPackageRoot)blazorfluentui.listcomponents\6.0.2\buildTransitive\BlazorFluentUI.ListComponents.props')" />
+    <Import Project="$(NuGetPackageRoot)blazor.extensions.canvas\1.1.1\buildTransitive\Blazor.Extensions.Canvas.props" Condition="Exists('$(NuGetPackageRoot)blazor.extensions.canvas\1.1.1\buildTransitive\Blazor.Extensions.Canvas.props')" />
+    <Import Project="$(NuGetPackageRoot)fenixalliance.acl.dependencies\1.9.9.61\buildTransitive\FenixAlliance.ACL.Dependencies.props" Condition="Exists('$(NuGetPackageRoot)fenixalliance.acl.dependencies\1.9.9.61\buildTransitive\FenixAlliance.ACL.Dependencies.props')" />
+    <Import Project="$(NuGetPackageRoot)fenixalliance.abm.fixtures\1.9.9.61\buildTransitive\FenixAlliance.ABM.Fixtures.props" Condition="Exists('$(NuGetPackageRoot)fenixalliance.abm.fixtures\1.9.9.61\buildTransitive\FenixAlliance.ABM.Fixtures.props')" />
+    <Import Project="$(NuGetPackageRoot)fenixalliance.aps.core\1.9.9.61\buildTransitive\FenixAlliance.APS.Core.props" Condition="Exists('$(NuGetPackageRoot)fenixalliance.aps.core\1.9.9.61\buildTransitive\FenixAlliance.APS.Core.props')" />
+  </ImportGroup>
+  <PropertyGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <Pkgvswhere Condition=" '$(Pkgvswhere)' == '' ">C:\Users\truon\.nuget\packages\vswhere\2.8.4</Pkgvswhere>
+    <PkgMicrosoft_Extensions_ApiDescription_Server Condition=" '$(PkgMicrosoft_Extensions_ApiDescription_Server)' == '' ">C:\Users\truon\.nuget\packages\microsoft.extensions.apidescription.server\3.0.0</PkgMicrosoft_Extensions_ApiDescription_Server>
+    <PkgMicrosoft_CodeAnalysis_Analyzers Condition=" '$(PkgMicrosoft_CodeAnalysis_Analyzers)' == '' ">C:\Users\truon\.nuget\packages\microsoft.codeanalysis.analyzers\3.3.4</PkgMicrosoft_CodeAnalysis_Analyzers>
+    <PkgMicrosoft_AspNetCore_Razor_Design Condition=" '$(PkgMicrosoft_AspNetCore_Razor_Design)' == '' ">C:\Users\truon\.nuget\packages\microsoft.aspnetcore.razor.design\2.2.0</PkgMicrosoft_AspNetCore_Razor_Design>
+    <PkgNuGet_CommandLine Condition=" '$(PkgNuGet_CommandLine)' == '' ">C:\Users\truon\.nuget\packages\nuget.commandline\5.9.3</PkgNuGet_CommandLine>
+    <PkgAWSSDK_Core Condition=" '$(PkgAWSSDK_Core)' == '' ">C:\Users\truon\.nuget\packages\awssdk.core\3.7.100.14</PkgAWSSDK_Core>
+    <PkgAWSSDK_SecurityToken Condition=" '$(PkgAWSSDK_SecurityToken)' == '' ">C:\Users\truon\.nuget\packages\awssdk.securitytoken\3.7.100.14</PkgAWSSDK_SecurityToken>
+    <PkgMicrosoft_CodeAnalysis_AnalyzerUtilities Condition=" '$(PkgMicrosoft_CodeAnalysis_AnalyzerUtilities)' == '' ">C:\Users\truon\.nuget\packages\microsoft.codeanalysis.analyzerutilities\3.3.0</PkgMicrosoft_CodeAnalysis_AnalyzerUtilities>
+    <PkgMicrosoft_TestPlatform Condition=" '$(PkgMicrosoft_TestPlatform)' == '' ">C:\Users\truon\.nuget\packages\microsoft.testplatform\17.7.2</PkgMicrosoft_TestPlatform>
+    <PkgMicrosoft_ML_DnnImageFeaturizer_ResNet50 Condition=" '$(PkgMicrosoft_ML_DnnImageFeaturizer_ResNet50)' == '' ">C:\Users\truon\.nuget\packages\microsoft.ml.dnnimagefeaturizer.resnet50\0.20.1</PkgMicrosoft_ML_DnnImageFeaturizer_ResNet50>
+    <PkgMicrosoft_ML_DnnImageFeaturizer_ResNet18 Condition=" '$(PkgMicrosoft_ML_DnnImageFeaturizer_ResNet18)' == '' ">C:\Users\truon\.nuget\packages\microsoft.ml.dnnimagefeaturizer.resnet18\0.20.1</PkgMicrosoft_ML_DnnImageFeaturizer_ResNet18>
+    <PkgMicrosoft_ML_DnnImageFeaturizer_ResNet101 Condition=" '$(PkgMicrosoft_ML_DnnImageFeaturizer_ResNet101)' == '' ">C:\Users\truon\.nuget\packages\microsoft.ml.dnnimagefeaturizer.resnet101\0.20.1</PkgMicrosoft_ML_DnnImageFeaturizer_ResNet101>
+    <PkgMicrosoft_ML_DnnImageFeaturizer_AlexNet Condition=" '$(PkgMicrosoft_ML_DnnImageFeaturizer_AlexNet)' == '' ">C:\Users\truon\.nuget\packages\microsoft.ml.dnnimagefeaturizer.alexnet\0.20.1</PkgMicrosoft_ML_DnnImageFeaturizer_AlexNet>
+    <PkgMicrosoft_EntityFrameworkCore_Tools Condition=" '$(PkgMicrosoft_EntityFrameworkCore_Tools)' == '' ">C:\Users\truon\.nuget\packages\microsoft.entityframeworkcore.tools\9.0.0</PkgMicrosoft_EntityFrameworkCore_Tools>
+    <PkgAWSSDK_CognitoIdentityProvider Condition=" '$(PkgAWSSDK_CognitoIdentityProvider)' == '' ">C:\Users\truon\.nuget\packages\awssdk.cognitoidentityprovider\3.7.0.3</PkgAWSSDK_CognitoIdentityProvider>
+    <PkgAWSSDK_CognitoIdentity Condition=" '$(PkgAWSSDK_CognitoIdentity)' == '' ">C:\Users\truon\.nuget\packages\awssdk.cognitoidentity\3.7.0.3</PkgAWSSDK_CognitoIdentity>
+  </PropertyGroup>
+</Project>

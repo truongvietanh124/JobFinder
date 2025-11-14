@@ -1,0 +1,110 @@
+﻿@{
+    ViewData["Title"] = "Chat";
+    var receiverId = ViewBag.ReceiverId;
+    var receiverName = ViewBag.ReceiverName ?? "Người dùng";
+}
+
+<div class="container">
+    <h3 class="mt-4">Chat với: @receiverName</h3>
+
+    <input type="hidden" id="receiverId" value="@receiverId" />
+
+    <div class="border rounded p-3 mb-3" id="chatBox" style="height: 400px; overflow-y: scroll;">
+        <ul id="messagesList" class="list-unstyled">
+        </ul>
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="messageInput" class="form-control" placeholder="Nhập tin nhắn..." autocomplete="off" />
+        <button id="sendButton" class="btn btn-primary" type="button">Gửi</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+
+            // Lấy các element
+            const messageInput = document.getElementById("messageInput");
+            const sendButton = document.getElementById("sendButton");
+            const messagesList = document.getElementById("messagesList");
+            const chatBox = document.getElementById("chatBox");
+            
+            // Lấy ID người nhận từ input ẩn
+            const receiverId = document.getElementById("receiverId").value;
+
+            // Kết nối tới Hub
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/chatHub") // Đường dẫn này phải khớp với trong Program.cs
+                .configureLogging(signalR.LogLevel.Information)
+                .build();
+
+            // Hàm này được SERVER gọi khi BẠN nhận được tin nhắn
+            connection.on("ReceiveMessage", function (senderUserId, message) {
+                // Tạo tin nhắn và thêm vào list
+                const li = document.createElement("li");
+                li.className = "mb-2 p-2 rounded bg-light"; // Tin nhắn người khác gửi
+                li.textContent = `${message}`; // Chỉ hiển thị tin nhắn cho đơn giản
+                
+                messagesList.appendChild(li);
+                // Tự động cuộn xuống
+                chatBox.scrollTop = chatBox.scrollHeight;
+            });
+
+            // Bắt đầu kết nối
+            async function start() {
+                try {
+                    await connection.start();
+                    console.log("SignalR Connected.");
+                    sendButton.disabled = false;
+                } catch (err) {
+                    console.error(err);
+                    sendButton.disabled = true;
+                    setTimeout(start, 5000); // Thử kết nối lại
+                }
+            };
+
+            // Hàm xử lý việc gửi
+            function sendMessage() {
+                const message = messageInput.value;
+                if (!message) return;
+
+                // Gọi hàm "SendMessageToUser" trên SERVER (ChatHub.cs)
+                connection.invoke("SendMessageToUser", receiverId, message)
+                    .catch(function (err) {
+                        return console.error(err.toString());
+                    });
+                
+                // --- Hiển thị tin nhắn của CHÍNH MÌNH ngay lập tức ---
+                const li = document.createElement("li");
+                li.className = "mb-2 p-2 rounded bg-primary text-white text-end"; // Tin nhắn của mình
+                li.textContent = message;
+                messagesList.appendChild(li);
+                // --------------------------------------------------
+
+                messageInput.value = "";
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            // Gửi khi bấm nút
+            sendButton.addEventListener("click", function (event) {
+                sendMessage();
+                event.preventDefault();
+            });
+            
+            // Gửi khi bấm Enter
+            messageInput.addEventListener("keypress", function (event) {
+                if (event.key === "Enter") {
+                    event.preventDefault(); // Chặn hành vi mặc định (submit form)
+                    sendMessage();
+                }
+            });
+
+            // Vô hiệu hóa nút Gửi cho đến khi kết nối thành công
+            sendButton.disabled = true;
+            start();
+        });
+    </script>
+}
