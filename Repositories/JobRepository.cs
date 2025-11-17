@@ -87,6 +87,17 @@ public class JobRepository : IJobRepository
             existingJob.Description = job.Description;
             existingJob.CompanyName = job.CompanyName;
             existingJob.IsActive = job.IsActive;
+            existingJob.Location = job.Location;
+            existingJob.Salary = job.Salary;
+            existingJob.ExperienceRequired = job.ExperienceRequired;
+            existingJob.JobType = job.JobType;
+            
+            // Cập nhật Logo nếu có
+            if (!string.IsNullOrEmpty(job.CompanyLogoUrl))
+            {
+                existingJob.CompanyLogoUrl = job.CompanyLogoUrl;
+            }
+
             await _context.SaveChangesAsync();
         }
     }
@@ -160,11 +171,12 @@ public class JobRepository : IJobRepository
             .ToListAsync();
     }
 
+    // === ĐÂY LÀ HÀM ĐƯỢC GỌI Ở TRANG INDEX ===
     public async Task<IEnumerable<Job>> GetActiveJobsAsync(int page, int pageSize)
     {
         return await _context.Jobs
             .Where(j => j.IsActive)
-            .OrderBy(j => j.PostedDate)
+            .OrderByDescending(j => j.PostedDate) // <--- Đã sửa thành Descending (Mới nhất lên đầu)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
@@ -176,4 +188,49 @@ public class JobRepository : IJobRepository
             .Where(j => j.IsActive)
             .CountAsync();
     }
-} 
+    public async Task<PaginatedList<Job>> FindJobsAsync(string? keyword, string? jobType, string? location, int? minSalary, int pageIndex, int pageSize)
+    {
+        // 1. Khởi tạo Query (chưa chạy lệnh SQL)
+        var query = _context.Jobs
+            .Include(j => j.Employer)
+            .Where(j => j.IsActive)
+            .AsQueryable(); // Chuyển sang IQueryable để cộng dồn điều kiện
+
+        // 2. Cộng dồn các điều kiện lọc (Nếu người dùng có nhập)
+    
+        // Lọc theo từ khóa (Title hoặc Description)
+        if (!string.IsNullOrEmpty(keyword))
+        {
+            query = query.Where(j => j.Title.Contains(keyword) || 
+                                     j.Description.Contains(keyword) ||
+                                     j.CompanyName.Contains(keyword));
+        }
+
+        // Lọc theo loại công việc
+        if (!string.IsNullOrEmpty(jobType))
+        {
+            query = query.Where(j => j.JobType == jobType);
+        }
+
+        // Lọc theo địa điểm
+        if (!string.IsNullOrEmpty(location))
+        {
+            query = query.Where(j => j.Location.Contains(location));
+        }
+
+        // Lọc theo lương (Logic này tùy thuộc vào cách bạn lưu lương là string hay number)
+        // Giả sử bạn lưu lương dạng text "$1000", phần này sẽ khó lọc chính xác.
+        // Tạm thời chúng ta bỏ qua lọc lương nếu DB chưa chuẩn hóa số.
+    
+        // 3. Sắp xếp: Mới nhất lên đầu
+        query = query.OrderByDescending(j => j.PostedDate);
+
+        // 4. Phân trang
+        var count = await query.CountAsync();
+        var items = await query.Skip((pageIndex - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PaginatedList<Job>(items, count, pageIndex, pageSize);
+    }
+}

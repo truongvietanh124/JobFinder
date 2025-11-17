@@ -30,6 +30,7 @@ public class ApplicationsController : Controller
         _userManager = userManager;
     }
 
+    // --- ỨNG VIÊN NỘP ĐƠN ---
     [HttpPost]
     [Authorize(Roles = "Applicant")]
     public async Task<IActionResult> Apply(int jobId)
@@ -62,7 +63,7 @@ public class ApplicationsController : Controller
             Job = job,
             ApplicantId = user.Id,
             Applicant = user,
-            Status = ApplicationStatus.Pending,
+            Status = ApplicationStatus.Pending, // Trạng thái ban đầu
             AppliedDate = DateTime.UtcNow
         };
 
@@ -73,6 +74,7 @@ public class ApplicationsController : Controller
         return RedirectToAction("Details", "Jobs", new { id = jobId });
     }
 
+    // --- XEM DANH SÁCH ĐƠN ĐÃ NỘP ---
     [HttpGet]
     public async Task<IActionResult> MyApplications()
     {
@@ -87,4 +89,60 @@ public class ApplicationsController : Controller
 
         return View(applications);
     }
-} 
+
+    // === [MỚI] NHÀ TUYỂN DỤNG CHẤP NHẬN HỒ SƠ ===
+    [HttpPost]
+    [Authorize(Roles = "Employer")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Accept(int id)
+    {
+        // 1. Tìm đơn ứng tuyển kèm thông tin Job
+        var application = await _context.Applications
+            .Include(a => a.Job)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (application == null) return NotFound();
+
+        // 2. Bảo mật: Kiểm tra xem Employer hiện tại có phải chủ Job này không
+        var currentUser = await _userManager.GetUserAsync(User);
+        if (application.Job.EmployerId != currentUser.Id)
+        {
+            return Forbid(); // Không được sửa đơn của Job người khác
+        }
+
+        // 3. Cập nhật trạng thái
+        application.Status = ApplicationStatus.Accepted;
+        
+        await _context.SaveChangesAsync();
+        
+        TempData["Success"] = "Đã chấp nhận hồ sơ ứng viên!";
+        return RedirectToAction("Details", "Jobs", new { id = application.JobId });
+    }
+
+    // === [MỚI] NHÀ TUYỂN DỤNG TỪ CHỐI HỒ SƠ ===
+    [HttpPost]
+    [Authorize(Roles = "Employer")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reject(int id)
+    {
+        var application = await _context.Applications
+            .Include(a => a.Job)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (application == null) return NotFound();
+
+        var currentUser = await _userManager.GetUserAsync(User);
+        if (application.Job.EmployerId != currentUser.Id)
+        {
+            return Forbid();
+        }
+
+        // Cập nhật trạng thái
+        application.Status = ApplicationStatus.Rejected;
+
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Đã từ chối hồ sơ ứng viên.";
+        return RedirectToAction("Details", "Jobs", new { id = application.JobId });
+    }
+}

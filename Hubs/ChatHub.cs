@@ -1,38 +1,62 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using JobFinderNet.Data;
+using JobFinderNet.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using System.Security.Claims;
+using System; // Cần cái này để dùng Console
+using System.Threading.Tasks;
 
 namespace JobFinderNet.Hubs
 {
-    // Yêu cầu người dùng phải đăng nhập mới được kết nối vào Hub
     [Authorize]
     public class ChatHub : Hub
     {
-        // Đây là phương thức mà Client (JavaScript) sẽ gọi
-        // để gửi tin nhắn cho một người cụ thể
+        private readonly ApplicationDbContext _context;
+
+        public ChatHub(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
         public async Task SendMessageToUser(string receiverUserId, string message)
         {
-            // Context.UserIdentifier chính là ID của người đang gửi
-            // (Lấy từ cookie/token. Nhờ [Authorize] nên nó luôn có)
-            string senderUserId = Context.UserIdentifier; 
+            var senderUserId = Context.UserIdentifier;
 
-            // Đây là phép thuật của SignalR:
-            // Chỉ gửi tin nhắn đến các kết nối (tab, điện thoại)
-            // của người dùng có ID là receiverUserId
-            await Clients.User(receiverUserId).SendAsync("ReceiveMessage", senderUserId, message);
-        }
+            // 1. In ra để kiểm tra xem ID có đúng không
+            Console.WriteLine($"[DEBUG] Đang gửi tin nhắn...");
+            Console.WriteLine($"--- Người gửi: {senderUserId}");
+            Console.WriteLine($"--- Người nhận: {receiverUserId}");
+            Console.WriteLine($"--- Nội dung: {message}");
 
-        public override Task OnConnectedAsync()
-        {
-            // Bạn có thể thêm logic khi user kết nối
-            // (ví dụ: đánh dấu là "online")
-            return base.OnConnectedAsync();
-        }
+            try
+            {
+                // 2. Tạo đối tượng tin nhắn
+                var chatMessage = new ChatMessage
+                {
+                    SenderId = senderUserId,
+                    ReceiverId = receiverUserId,
+                    Content = message,
+                    Timestamp = DateTime.UtcNow
+                };
 
-        public override Task OnDisconnectedAsync(Exception? exception)
-        {
-            // Logic khi user ngắt kết nối
-            return base.OnDisconnectedAsync(exception);
+                // 3. Thử lưu vào Database
+                _context.ChatMessages.Add(chatMessage);
+                await _context.SaveChangesAsync();
+                
+                Console.WriteLine("[SUCCESS] Đã lưu tin nhắn vào Database thành công!");
+
+                // 4. Chỉ gửi cho người nhận nếu lưu thành công (hoặc gửi luôn tùy logic)
+                await Clients.User(receiverUserId).SendAsync("ReceiveMessage", senderUserId, message);
+            }
+            catch (Exception ex)
+            {
+                // 5. NẾU LỖI, NÓ SẼ HIỆN Ở ĐÂY
+                Console.WriteLine("!!! LỖI NGHIÊM TRỌNG KHI LƯU DB !!!");
+                Console.WriteLine($"Lỗi chính: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine($"Lỗi chi tiết (Inner): {ex.InnerException.Message}");
+                }
+            }
         }
     }
 }

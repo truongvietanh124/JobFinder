@@ -21,27 +21,57 @@
         @foreach (var job in Model)
         {
             <div class="col-md-6 job-item" data-jobid="@job.Id">
-                <div class="card h-100 border-0 job-card">
+                <div class="card h-100 border-0 job-card shadow-sm hover-shadow transition">
                     <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="card-title h5 mb-0">@job.Title</h5>
-                            <span class="badge bg-primary-subtle text-primary">@job.JobType</span>
-                        </div>
                         
+                        <div class="d-flex mb-3">
+                            @if (!string.IsNullOrEmpty(job.CompanyLogoUrl))
+                            {
+                                <img src="@job.CompanyLogoUrl" alt="Logo" 
+                                     class="rounded border bg-white flex-shrink-0" 
+                                     style="width: 50px; height: 50px; object-fit: contain;" />
+                            }
+                            else
+                            {
+                                <div class="rounded border bg-light d-flex align-items-center justify-content-center flex-shrink-0" 
+                                     style="width: 50px; height: 50px;">
+                                    <i class="fas fa-building text-secondary"></i>
+                                </div>
+                            }
+
+                            <div class="ms-3 w-100">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="card-title h6 mb-1 fw-bold text-truncate" style="max-width: 200px;" title="@job.Title">
+                                        @job.Title
+                                    </h5>
+                                    <span class="badge bg-primary-subtle text-primary">@job.JobType</span>
+                                </div>
+                                <div class="small text-muted">@job.CompanyName</div>
+                            </div>
+                        </div>
+
                         <div class="job-meta mb-3">
                             <div class="d-flex align-items-center text-secondary small">
-                                <i class="fas fa-building me-2"></i>@job.CompanyName
-                                <span class="mx-2">•</span>
                                 <i class="fas fa-map-marker-alt me-2"></i>@job.Location
+                                <span class="mx-2">•</span>
+                                <i class="fas fa-money-bill-wave me-2"></i>@job.Salary
                             </div>
                         </div>
                         
-                        <p class="card-text small text-secondary mb-3">@job.Description.Shorten(100)</p>
+                        <p class="card-text small text-secondary mb-3">
+                            @(job.Description.Length > 100 ? job.Description.Substring(0, 100) + "..." : job.Description)
+                        </p>
                         
                         <div class="d-flex gap-2 mt-auto">
                             <a href="/Jobs/Details/@job.Id" class="btn btn-outline-primary btn-sm flex-grow-1">
                                 View Details
                             </a>
+                             @if (User.IsInRole("Applicant"))
+                            {
+                                <a href="/Jobs/Details/@job.Id" class="btn btn-success btn-sm flex-grow-1">
+                                    Apply Now
+                                </a>
+                            }
                         </div>
                     </div>
                 </div>
@@ -60,14 +90,12 @@
                         </a>
                     </li>
                 }
-                
                 @for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
                 {
                     <li class="page-item @(i == currentPage ? "active" : "")">
                         <a class="page-link" href="#" onclick="changePage(@i)">@i</a>
                     </li>
                 }
-                
                 @if (currentPage < totalPages)
                 {
                     <li class="page-item">
@@ -83,32 +111,11 @@
 
 @section Styles {
     <style>
-        .job-card {
-            transition: all 0.2s ease;
-            border-radius: 12px;
-        }
-        
-        .job-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        }
-        
-        .badge {
-            font-size: 0.75rem;
-            padding: 0.35em 0.65em;
-            font-weight: 500;
-        }
-        
-        .pagination {
-            gap: 0.25rem;
-        }
-        
-        .page-link {
-            border-radius: 6px;
-            border: none;
-            padding: 0.5rem 0.75rem;
-            font-size: 0.875rem;
-        }
+        .job-card { transition: all 0.2s ease; border-radius: 12px; }
+        .hover-shadow:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.1)!important; }
+        .badge { font-size: 0.75rem; padding: 0.35em 0.65em; font-weight: 500; }
+        .pagination { gap: 0.25rem; }
+        .page-link { border-radius: 6px; border: none; padding: 0.5rem 0.75rem; font-size: 0.875rem; }
     </style>
 }
 
@@ -122,23 +129,25 @@
             page = newPage;
             $('#job-list').empty();
             loadMoreJobs();
+            
+            // Cập nhật UI phân trang (Active state) - Logic đơn giản
+            $('.page-item').removeClass('active');
+            // Note: Logic cập nhật số trang ở JS phức tạp hơn, 
+            // ở đây tạm thời chỉ load job mới, bạn có thể reload trang nếu muốn pagination chuẩn server-side.
         }
 
         function loadMoreJobs() {
             if (loading) return;
             loading = true;
-            $('#loading').show();
 
             $.get('/Jobs/LoadMoreJobs', { page })
                 .done(data => {
                     if (data.jobs && data.jobs.length > 0) {
                         renderJobs(data.jobs);
-                        updatePagination(data.currentPage, data.totalPages);
                     }
                 })
                 .always(() => {
                     loading = false;
-                    $('#loading').hide();
                 });
         }
 
@@ -150,45 +159,57 @@
             });
         }
 
+        // === PHẦN 2: CLIENT SIDE RENDER (Javascript tạo HTML) ===
         function createJobCard(job) {
-            const isAuthenticated = @Json.Serialize(User.Identity?.IsAuthenticated);
-            const applyButton = isAuthenticated && job.isActive 
-                ? `<form action="/Applications/Apply" method="post">
-                    <input type="hidden" name="jobId" value="${job.id}" />
-                    <button type="submit" class="btn btn-success btn-sm flex-grow-1">
-                        Apply Now
-                    </button>
-                   </form>`
+            // 1. Xử lý Logo bằng JS
+            let logoHtml = '';
+            if (job.companyLogoUrl) {
+                logoHtml = `<img src="${job.companyLogoUrl}" class="rounded border bg-white flex-shrink-0" style="width: 50px; height: 50px; object-fit: contain;" />`;
+            } else {
+                logoHtml = `<div class="rounded border bg-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;"><i class="fas fa-building text-secondary"></i></div>`;
+            }
+
+            // 2. Xử lý nút Apply (Điều hướng về Details để mở Modal)
+            const applyButton = '@User.IsInRole("Applicant")' === 'True' 
+                ? `<a href="/Jobs/Details/${job.id}" class="btn btn-success btn-sm flex-grow-1">Apply Now</a>`
                 : '';
 
+            // 3. Trả về chuỗi HTML khớp với cấu trúc bên trên
             return `
-                <div class="col-md-6 job-item" data-jobid="${job.id}">
-                    <div class="card h-100 border-0 job-card">
-                        <div class="card-body p-4">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h5 class="card-title h5 mb-0">${job.title}</h5>
-                                <span class="badge bg-primary-subtle text-primary">${job.jobType}</span>
-                            </div>
-                            
-                            <div class="job-meta mb-3">
-                                <div class="d-flex align-items-center text-secondary small">
-                                    <i class="fas fa-building me-2"></i>${job.companyName}
-                                    <span class="mx-2">•</span>
-                                    <i class="fas fa-map-marker-alt me-2"></i>${job.location}
+            <div class="col-md-6 job-item" data-jobid="${job.id}">
+                <div class="card h-100 border-0 job-card shadow-sm hover-shadow transition">
+                    <div class="card-body p-4">
+                        
+                        <div class="d-flex mb-3">
+                            ${logoHtml}
+                            <div class="ms-3 w-100">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="card-title h6 mb-1 fw-bold text-truncate" style="max-width: 200px;">${job.title}</h5>
+                                    <span class="badge bg-primary-subtle text-primary">${job.jobType}</span>
                                 </div>
+                                <div class="small text-muted">${job.companyName}</div>
                             </div>
-                            
-                            <p class="card-text small text-secondary mb-3">${job.description}</p>
-                            
-                            <div class="d-flex gap-2 mt-auto">
-                                <a href="/Jobs/Details/${job.id}" class="btn btn-outline-primary btn-sm flex-grow-1">
-                                    View Details
-                                </a>
-                                ${applyButton}
+                        </div>
+                        
+                        <div class="job-meta mb-3">
+                            <div class="d-flex align-items-center text-secondary small">
+                                <i class="fas fa-map-marker-alt me-2"></i>${job.location}
+                                <span class="mx-2">•</span>
+                                <i class="fas fa-money-bill-wave me-2"></i>${job.salary}
                             </div>
+                        </div>
+                        
+                        <p class="card-text small text-secondary mb-3">${job.description ? job.description.substring(0, 100) + '...' : ''}</p>
+                        
+                        <div class="d-flex gap-2 mt-auto">
+                            <a href="/Jobs/Details/${job.id}" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                View Details
+                            </a>
+                            ${applyButton}
                         </div>
                     </div>
                 </div>
+            </div>
             `;
         }
     </script>

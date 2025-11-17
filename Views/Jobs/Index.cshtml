@@ -1,25 +1,140 @@
+@model JobFinderNet.Models.ViewModels.JobSearchViewModel
+@using JobFinderNet.Extensions 
+
+@{
+    ViewData["Title"] = "Find Jobs";
+}
+
 <div class="container mt-4">
     <div class="row">
-        @foreach (var job in Model)
-        {
-            <div class="col-md-4 mb-4">
-                <div class="card h-100 shadow">
-                    <div class="card-body">
-                        <h5 class="card-title">@job.Title</h5>
-                        <h6 class="card-subtitle mb-2 text-muted">@job.CompanyName</h6>
-                        <p class="card-text">@job.Description.Shorten(100)</p>
-                        <div class="d-grid gap-2">
-                            <a href="@Url.Action("Details", new { id = job.Id })" 
-                               class="btn btn-primary">View Details</a>
-                            @if (User.IsInRole("Applicant"))
-                            {
-                                <button class="btn btn-success apply-btn" 
-                                    data-jobid="@job.Id">Apply Now</button>
-                            }
+        
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3 sticky-top" style="top: 20px;">
+                <h5 class="mb-3"><i class="fas fa-filter me-2"></i> Filters</h5>
+                
+                <form asp-action="Index" method="get">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Keyword</label>
+                        <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Job title, skill..." />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Location</label>
+                        <select name="location" class="form-select">
+                            <option value="">All Locations</option>
+                            <option value="Hanoi" selected="@(Model.Location == "Hanoi")">Hanoi</option>
+                            <option value="Ho Chi Minh" selected="@(Model.Location == "Ho Chi Minh")">Ho Chi Minh</option>
+                            <option value="Da Nang" selected="@(Model.Location == "Da Nang")">Da Nang</option>
+                            <option value="Remote" selected="@(Model.Location == "Remote")">Remote</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Job Type</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="jobType" value="" id="typeAll" checked="@(string.IsNullOrEmpty(Model.JobType))">
+                            <label class="form-check-label" for="typeAll">All Types</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="jobType" value="Full-time" id="typeFull" checked="@(Model.JobType == "Full-time")">
+                            <label class="form-check-label" for="typeFull">Full-time</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="jobType" value="Part-time" id="typePart" checked="@(Model.JobType == "Part-time")">
+                            <label class="form-check-label" for="typePart">Part-time</label>
                         </div>
                     </div>
-                </div>
+
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Find Jobs</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary w-100 mt-2">Clear Filters</a>
+                </form>
             </div>
-        }
+        </div>
+
+        <div class="col-md-9">
+            <div class="row g-4">
+                
+                @foreach (var job in Model.Jobs)
+                {
+                    <div class="col-md-6 mb-4"> <div class="card h-100 shadow border-0 rounded-3 hover-shadow transition">
+                            <div class="card-body">
+                                
+                                <div class="d-flex align-items-center mb-3">
+                                    @if (!string.IsNullOrEmpty(job.CompanyLogoUrl))
+                                    {
+                                        <img src="@job.CompanyLogoUrl" 
+                                             alt="Logo" 
+                                             class="rounded border bg-white" 
+                                             style="width: 50px; height: 50px; object-fit: contain;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded d-flex align-items-center justify-content-center bg-light border" 
+                                             style="width: 50px; height: 50px;">
+                                            <i class="fas fa-building text-secondary"></i>
+                                        </div>
+                                    }
+                                    
+                                    <div class="ms-3">
+                                        <h5 class="card-title h6 mb-0 text-truncate" style="max-width: 200px;" title="@job.Title">
+                                            @job.Title
+                                        </h5>
+                                        <h6 class="card-subtitle text-muted small">@job.CompanyName</h6>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="badge bg-light text-dark border">@job.JobType</span>
+                                    <span class="badge bg-light text-dark border">@job.Location</span>
+                                D</div>
+
+                                <p class="card-text text-secondary small">
+                                    @(job.Description.Length > 100 ? job.Description.Substring(0, 100) + "..." : job.Description)
+                                </p>
+                            </div>
+                            
+                            <div class="card-footer bg-white border-0 pb-3 pt-0">
+                                <div class="d-grid gap-2">
+                                    <a href="@Url.Action("Details", "Jobs", new { id = job.Id })" 
+                                       class="btn btn-outline-primary">View Details</a>
+                                    
+                                    @if (User.IsInRole("Applicant"))
+                                    {
+                                        <a href="@Url.Action("Details", "Jobs", new { id = job.Id })" 
+                                           class="btn btn-primary">Apply Now</a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a asp-action="Index" 
+                               asp-route-page="@i"
+                               asp-route-keyword="@Model.Keyword"
+                               asp-route-location="@Model.Location"
+                               asp-route-jobType="@Model.JobType"
+                               class="page-link">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
+
     </div>
-</div> 
+</div>
+
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+    .transition {
+        transition: all 0.3s ease;
+    }
+</style>

@@ -1,43 +1,61 @@
 @model JobFinderNet.Models.Job
+@using System.Security.Claims
+@using JobFinderNet.Models 
 
 @{
     ViewData["Title"] = Model?.Title ?? "Job Details";
+    
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isOwner = User.Identity.IsAuthenticated && Model != null && Model.EmployerId == currentUserId;
+    var isAdmin = User.IsInRole("Admin");
+    var showApplicants = isOwner || isAdmin;
 }
 
 <div class="container py-5">
     @if (Model == null)
     {
-        <div class="alert alert-danger rounded-4 shadow-sm">
-            <i class="fas fa-exclamation-circle me-2"></i>
-            Job not found
-        </div>
+        <div class="alert alert-danger rounded-4 shadow-sm">Job not found</div>
     }
     else
     {
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-            <!-- Header Section -->
+            
             <div class="card-header border-0 bg-white p-4">
                 <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <h1 class="h3 mb-2">@Model.Title</h1>
-                        <div class="text-muted">
-                            <i class="fas fa-building me-2"></i>@Model.CompanyName
+                    <div class="d-flex align-items-start">
+                        
+                        @if (!string.IsNullOrEmpty(Model.CompanyLogoUrl))
+                        {
+                            <img src="@Model.CompanyLogoUrl" 
+                                 alt="Logo" 
+                                 class="rounded border me-3" 
+                                 style="width: 80px; height: 80px; object-fit: contain; background: #fff;" />
+                        }
+                        else
+                        {
+                            <div class="rounded border me-3 d-flex align-items-center justify-content-center bg-light" 
+                                 style="width: 80px; height: 80px;">
+                                <i class="fas fa-building fa-2x text-secondary"></i>
+                            </div>
+                        }
+
+                        <div>
+                            <h1 class="h3 mb-2">@Model.Title</h1>
+                            <div class="text-muted">
+                                <i class="fas fa-building me-2"></i>@Model.CompanyName
+                            </div>
                         </div>
                     </div>
+
                     <div class="d-flex flex-column align-items-end">
                         <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">
                             <i class="fas fa-briefcase me-1"></i>@Model.JobType
                         </span>
-                        <span class="text-muted small">
-                            <i class="far fa-clock me-1"></i>Posted @Model.PostedDate.ToString("MMM dd, yyyy")
-                        </span>
+                        <span class="text-muted small">Posted @Model.PostedDate.ToString("MMM dd, yyyy")</span>
                     </div>
                 </div>
             </div>
-
-            <!-- Job Details -->
             <div class="card-body p-4">
-                <!-- Key Details Grid -->
                 <div class="row g-4 mb-4">
                     <div class="col-md-3 col-sm-6">
                         <div class="p-3 bg-light rounded-3">
@@ -59,7 +77,7 @@
                     </div>
                     <div class="col-md-3 col-sm-6">
                         <div class="p-3 bg-light rounded-3">
-                            <div class="text-muted small mb-1">Job Status</div>
+                            <div class="text-muted small mb-1">Status</div>
                             <div>
                                 <i class="fas fa-circle me-2 @(Model.IsActive ? "text-success" : "text-danger")"></i>
                                 @(Model.IsActive ? "Active" : "Closed")
@@ -68,73 +86,115 @@
                     </div>
                 </div>
 
-
-           
-
-                <!-- Description -->
                 <div class="mb-4">
-                    <h5 class="mb-3">Job Description</h5>
-                    <div class="bg-light p-4 rounded-3">
-                        @Html.Raw(Model.Description.Replace("\n", "<br>"))
-                    </div>
+                    <h5 class="mb-3">Description</h5>
+                    <div class="bg-light p-4 rounded-3">@Html.Raw(Model.Description.Replace("\n", "<br>"))</div>
                 </div>
 
-                <!-- Action Buttons -->
                 <div class="d-flex justify-content-between align-items-center mt-4">
-                    <a href="/" class="btn btn-outline-secondary px-4 py-2 rounded-pill">
-                        <i class="fas fa-arrow-left me-2"></i>Back to Jobs
-                    </a>
-
-                    <!-- Apply Button -->
-                    @if (User.Identity.IsAuthenticated && Model.IsActive) 
+                    <a href="/" class="btn btn-outline-secondary px-4 py-2 rounded-pill">Back to Jobs</a>
+                    
+                    @if (User.Identity.IsAuthenticated && Model.IsActive && !isOwner) 
                     {
-                        <form asp-controller="Applications" asp-action="Apply" method="post">
-                            <input type="hidden" name="jobId" value="@Model.Id" />
-                            <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill">
-                                <i class="fas fa-paper-plane me-2"></i> Apply Now
-                            </button>
-                        </form>
+                        <button type="button" class="btn btn-primary px-4 py-2 rounded-pill" data-bs-toggle="modal" data-bs-target="#applyModal">
+                            <i class="fas fa-paper-plane me-2"></i> Apply Now
+                        </button>
                     }
                 </div>
+
+                @if (showApplicants)
+                {
+                    <hr class="my-5" />
+                    <h3 class="h4 mb-4">Danh sách Ứng viên (@(Model.Applications?.Count() ?? 0))</h3>
+
+                    @if (Model.Applications != null && Model.Applications.Any())
+                    {
+                        <div class="row g-3">
+                            @foreach (var app in Model.Applications)
+                            {
+                                <div class="col-md-6">
+                                    <div class="card h-100 border shadow-sm">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <div>
+                                                    <h5 class="card-title h6 mb-1">@app.Applicant.UserName</h5>
+                                                    <small class="text-muted">@app.AppliedDate.ToString("dd/MM/yyyy")</small>
+                                                </div>
+                                                @{
+                                                    var statusClass = "bg-secondary";
+                                                    if (app.Status == ApplicationStatus.Accepted) statusClass = "bg-success";
+                                                    if (app.Status == ApplicationStatus.Rejected) statusClass = "bg-danger";
+                                                }
+                                                <span class="badge @statusClass">@app.Status</span>
+                                            </div>
+
+                                            <div class="d-flex gap-2 mt-3 flex-wrap">
+                                                <a asp-controller="Chat" asp-action="Index" asp-route-receiverId="@app.ApplicantId" class="btn btn-primary btn-sm flex-grow-1">
+                                                    <i class="fas fa-comments"></i> Chat
+                                                </a>
+
+                                                @if (!string.IsNullOrEmpty(app.ResumeUrl))
+                                                {
+                                                    <a href="@app.ResumeUrl" target="_blank" class="btn btn-outline-secondary btn-sm" title="View CV">
+                                                        <i class="fas fa-file-alt"></i> CV
+                                                    </a>
+                                                }
+
+                                                @if (app.Status == ApplicationStatus.Pending)
+                                                {
+                                                    <form asp-controller="Applications" asp-action="Accept" asp-route-id="@app.Id" method="post">
+                                                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Nhận ứng viên này?');"><i class="fas fa-check"></i></button>
+                                                    </form>
+                                                    <form asp-controller="Applications" asp-action="Reject" asp-route-id="@app.Id" method="post">
+                                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Từ chối ứng viên này?');"><i class="fas fa-times"></i></button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light text-center">Chưa có ứng viên nào.</div>
+                    }
+                }
             </div>
         </div>
     }
 </div>
 
-@section Styles {
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <style>
-        .btn-lg.rounded-circle {
-            width: 60px;
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s;
-        }
+<div class="modal fade" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="applyModalLabel">Apply for @Model?.Title</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Applications" asp-action="Apply" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <input type="hidden" name="jobId" value="@Model?.Id" />
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Upload CV (PDF/Word)</label>
+                        <input type="file" name="cvFile" class="form-control" accept=".pdf,.doc,.docx" required />
+                        <div class="form-text text-muted">Please upload your CV to proceed.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Cover Letter (Optional)</label>
+                        <textarea name="coverLetter" class="form-control" rows="3" placeholder="Why are you a good fit?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
-        .btn-lg.rounded-circle:hover {
-            transform: scale(1.1);
-        }
-
-        .info-card {
-            background: rgba(248, 250, 252, 0.8);
-            border-radius: 1rem;
-            transition: transform 0.2s;
-        }
-        
-        .info-card:hover {
-            transform: translateY(-2px);
-        }
-    </style>
-}
-
-@section Scripts {
-    <script>
-        // Initialize tooltips
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl)
-        })
-    </script>
-}
+@section Styles { <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"> }

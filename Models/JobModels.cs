@@ -14,6 +14,8 @@ public class Job
     public required string JobType { get; set; }
     public required string Salary { get; set; }
     public required string ExperienceRequired { get; set; }
+    
+    public string? CompanyLogoUrl { get; set; } // Lưu đường dẫn ảnh (ví dụ: /images/logo1.png)
     public bool IsActive { get; set; } = true;
     public DateTime PostedDate { get; set; } = DateTime.UtcNow;
     

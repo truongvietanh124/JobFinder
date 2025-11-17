@@ -17,4 +17,6 @@ public interface IJobRepository
     Task<List<Job>> SearchJobsAsync(string query);
     Task<List<Job>> GetRecentJobsAsync(int count);
     Task DeleteJobAsync(int id);
+    
+    Task<PaginatedList<Job>> FindJobsAsync(string? keyword, string? jobType, string? location, int? minSalary, int pageIndex, int pageSize);
 } 

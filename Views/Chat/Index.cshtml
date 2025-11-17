@@ -1,7 +1,10 @@
-﻿@{
+﻿@model List<JobFinderNet.Models.ChatMessage>
+
+@{
     ViewData["Title"] = "Chat";
     var receiverId = ViewBag.ReceiverId;
     var receiverName = ViewBag.ReceiverName ?? "Người dùng";
+    var currentUserId = ViewBag.CurrentUserId as string; // Lấy ID của chính mình để so sánh
 }
 
 <div class="container">
@@ -9,8 +12,28 @@
 
     <input type="hidden" id="receiverId" value="@receiverId" />
 
-    <div class="border rounded p-3 mb-3" id="chatBox" style="height: 400px; overflow-y: scroll;">
-        <ul id="messagesList" class="list-unstyled">
+    <div class="border rounded p-3 mb-3" id="chatBox" style="height: 400px; overflow-y: scroll; background-color: #f8f9fa;">
+        <ul id="messagesList" class="list-unstyled d-flex flex-column">
+            @if (Model != null)
+            {
+                foreach (var msg in Model)
+                {
+                    var isMe = msg.SenderId == currentUserId;
+                    
+                    // Nếu là mình gửi: Màu xanh, căn phải
+                    // Nếu là họ gửi: Màu xám, căn trái
+                    var msgClass = isMe 
+                        ? "align-self-end bg-primary text-white" 
+                        : "align-self-start bg-white border";
+                    
+                    <li class="mb-2 p-2 rounded shadow-sm @msgClass" style="max-width: 75%;">
+                        @msg.Content
+                        <div style="font-size: 0.7rem; opacity: 0.8; text-align: right;">
+                            @msg.Timestamp.ToLocalTime().ToString("HH:mm")
+                        </div>
+                    </li>
+                }
+            }
         </ul>
     </div>
 
@@ -32,24 +55,31 @@
             const messagesList = document.getElementById("messagesList");
             const chatBox = document.getElementById("chatBox");
             
+            // Tự động cuộn xuống cuối cùng khi mới vào trang (để xem tin nhắn mới nhất)
+            chatBox.scrollTop = chatBox.scrollHeight;
+
             // Lấy ID người nhận từ input ẩn
             const receiverId = document.getElementById("receiverId").value;
 
             // Kết nối tới Hub
             const connection = new signalR.HubConnectionBuilder()
-                .withUrl("/chatHub") // Đường dẫn này phải khớp với trong Program.cs
+                .withUrl("/chatHub")
                 .configureLogging(signalR.LogLevel.Information)
                 .build();
 
             // Hàm này được SERVER gọi khi BẠN nhận được tin nhắn
             connection.on("ReceiveMessage", function (senderUserId, message) {
-                // Tạo tin nhắn và thêm vào list
                 const li = document.createElement("li");
-                li.className = "mb-2 p-2 rounded bg-light"; // Tin nhắn người khác gửi
-                li.textContent = `${message}`; // Chỉ hiển thị tin nhắn cho đơn giản
+                
+                // Style cho tin nhắn nhận được (Căn trái, màu trắng)
+                li.className = "mb-2 p-2 rounded shadow-sm align-self-start bg-white border";
+                li.style.maxWidth = "75%";
+                
+                // Nội dung + Giờ hiện tại
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                li.innerHTML = `${message} <div style="font-size: 0.7rem; opacity: 0.8; text-align: right;">${time}</div>`;
                 
                 messagesList.appendChild(li);
-                // Tự động cuộn xuống
                 chatBox.scrollTop = chatBox.scrollHeight;
             });
 
@@ -62,7 +92,7 @@
                 } catch (err) {
                     console.error(err);
                     sendButton.disabled = true;
-                    setTimeout(start, 5000); // Thử kết nối lại
+                    setTimeout(start, 5000);
                 }
             };
 
@@ -71,38 +101,39 @@
                 const message = messageInput.value;
                 if (!message) return;
 
-                // Gọi hàm "SendMessageToUser" trên SERVER (ChatHub.cs)
                 connection.invoke("SendMessageToUser", receiverId, message)
                     .catch(function (err) {
                         return console.error(err.toString());
                     });
                 
-                // --- Hiển thị tin nhắn của CHÍNH MÌNH ngay lập tức ---
+                // Style cho tin nhắn gửi đi (Căn phải, màu xanh)
                 const li = document.createElement("li");
-                li.className = "mb-2 p-2 rounded bg-primary text-white text-end"; // Tin nhắn của mình
-                li.textContent = message;
+                li.className = "mb-2 p-2 rounded shadow-sm align-self-end bg-primary text-white";
+                li.style.maxWidth = "75%";
+                
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                li.innerHTML = `${message} <div style="font-size: 0.7rem; opacity: 0.8; text-align: right;">${time}</div>`;
+
                 messagesList.appendChild(li);
-                // --------------------------------------------------
 
                 messageInput.value = "";
                 chatBox.scrollTop = chatBox.scrollHeight;
             }
 
-            // Gửi khi bấm nút
+            // Sự kiện click nút Gửi
             sendButton.addEventListener("click", function (event) {
                 sendMessage();
                 event.preventDefault();
             });
             
-            // Gửi khi bấm Enter
+            // Sự kiện nhấn Enter
             messageInput.addEventListener("keypress", function (event) {
                 if (event.key === "Enter") {
-                    event.preventDefault(); // Chặn hành vi mặc định (submit form)
+                    event.preventDefault();
                     sendMessage();
                 }
             });
 
-            // Vô hiệu hóa nút Gửi cho đến khi kết nối thành công
             sendButton.disabled = true;
             start();
         });

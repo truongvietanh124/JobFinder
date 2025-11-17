@@ -22,6 +22,10 @@
                 </button>
                 <div class="navbar-collapse collapse">
                     <ul class="navbar-nav me-auto">
+                        
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Jobs" asp-action="Index">Find Jobs</a>
+                        </li>
                         @if (User.IsInRole("Employer"))
                         {
                             <li class="nav-item">
